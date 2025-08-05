@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora de Derivadas paso a paso</title>
+    <!-- Carga MathJax para mostrar fórmulas matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <!-- Carga nerdamer y plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.14/nerdamer.core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.14/Calculus.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.14/Algebra.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.14/Solve.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin:30px;}
+        #resultado { background:#f6f6f6; padding:15px; border-radius:6px;}
+    </style>
+</head>
+<body>
+    <h1>Calculadora de Derivadas paso a paso</h1>
+    <form id="formulario">
+        <label>Función f(x):</label>
+        <input type="text" id="funcion" placeholder="Ej: x^3+2*x^2-x+5" size="30">
+        <button type="submit">Derivar</button>
+    </form>
+    <div id="resultado"></div>
+    <script>
+        function latex(expr) {
+            // Convierte expresiones nerdamer a latex
+            return nerdamer.convertToLaTeX(expr);
+        }
+
+        document.getElementById("formulario").onsubmit = function(e) {
+            e.preventDefault();
+            let fx = document.getElementById("funcion").value;
+            let res = document.getElementById("resultado");
+            res.innerHTML = "";
+            try {
+                // Mostrar expresión original
+                res.innerHTML += `<b>Función:</b> \\[f(x) = ${latex(fx)}\\]<br>`;
+                
+                // Derivación simbólica
+                let df = nerdamer(`diff(${fx},x)`);
+                res.innerHTML += `<b>Paso 1:</b> Aplicando la regla de la derivada:<br>`;
+                res.innerHTML += `\\[\\frac{d}{dx}(${latex(fx)})\\]<br>`;
+                
+                // Simplificando paso a paso
+                let pasos = [];
+                let terms = nerdamer.expand(fx).toString().split('+');
+                res.innerHTML += `<b>Paso 2:</b> Derivando cada término:<br>`;
+                terms.forEach(term => {
+                    let partial = nerdamer(`diff(${term},x)`);
+                    pasos.push(`\\frac{d}{dx}\\left(${latex(term)}\\right) = ${latex(partial.toString())}`);
+                });
+                res.innerHTML += pasos.map(s=>`\\[${s}\\]`).join("<br>");
+                
+                res.innerHTML += `<b>Paso 3:</b> Sumando derivadas:<br>`;
+                res.innerHTML += `\\[f'(x) = ${latex(df.toString())}\\]`;
+
+                MathJax.typesetPromise();
+            } catch (error) {
+                res.innerHTML = "Error: Verifica la expresión ingresada.";
+            }
+        };
+    </script>
+</body>
+</html>
